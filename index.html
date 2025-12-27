@@ -1,0 +1,201 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>В разряженном воздухе - Читалка</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Merriweather:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Главный экран -->
+    <div id="mainScreen" class="screen active">
+        <div class="container">
+            <div class="book-cover">
+                <div class="cover-content">
+                    <h1>В разряженном воздухе</h1>
+                    <p class="author">Джон Кракауэр</p>
+                    <div class="progress-circle">
+                        <svg width="120" height="120">
+                            <circle class="progress-bg" cx="60" cy="60" r="54"></circle>
+                            <circle class="progress-bar" cx="60" cy="60" r="54"></circle>
+                        </svg>
+                        <div class="progress-text">
+                            <span id="progressPercent">0%</span>
+                            <small>прогресс</small>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" onclick="continueReading()">
+                        <i class="fas fa-play"></i> Продолжить чтение
+                    </button>
+                    <button class="btn btn-secondary" onclick="showLibrary()">
+                        <i class="fas fa-book-open"></i> Начать сначала
+                    </button>
+                    <button class="btn btn-outline" onclick="showNotes()">
+                        <i class="fas fa-sticky-note"></i> Мои заметки
+                    </button>
+                </div>
+            </div>
+            
+            <div class="stats">
+                <div class="stat-card">
+                    <i class="fas fa-bookmark"></i>
+                    <h3 id="bookmarksCount">0</h3>
+                    <p>Закладки</p>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-clock"></i>
+                    <h3 id="readingTime">0ч</h3>
+                    <p>Время чтения</p>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-notes"></i>
+                    <h3 id="notesCount">0</h3>
+                    <p>Заметки</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Экран чтения -->
+    <div id="readerScreen" class="screen">
+        <header class="reader-header">
+            <button class="back-btn" onclick="showMainScreen()">
+                <i class="fas fa-arrow-left"></i>
+            </button>
+            <div class="progress-info">
+                <span id="currentPage">1</span> / <span id="totalPages">350</span>
+                <div class="progress-bar-small">
+                    <div class="progress-fill" id="pageProgress"></div>
+                </div>
+            </div>
+            <div class="reader-actions">
+                <button class="icon-btn" onclick="toggleBookmark()" id="bookmarkBtn">
+                    <i class="far fa-bookmark"></i>
+                </button>
+                <button class="icon-btn" onclick="showAddNoteModal()">
+                    <i class="fas fa-edit"></i>
+                </button>
+                <button class="icon-btn" onclick="toggleSettings()">
+                    <i class="fas fa-cog"></i>
+                </button>
+            </div>
+        </header>
+
+        <div class="reader-content">
+            <div class="book-content" id="bookContent">
+                <!-- Содержание книги будет загружено динамически -->
+            </div>
+            
+            <div class="page-navigation">
+                <button class="nav-btn" onclick="previousPage()">
+                    <i class="fas fa-chevron-left"></i> Назад
+                </button>
+                <button class="nav-btn" onclick="nextPage()">
+                    Вперед <i class="fas fa-chevron-right"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Настройки чтения -->
+        <div class="settings-panel" id="settingsPanel">
+            <h3>Настройки чтения</h3>
+            <div class="setting-item">
+                <label>Размер шрифта</label>
+                <div class="font-size-controls">
+                    <button onclick="changeFontSize(-1)">A-</button>
+                    <span id="fontSizeValue">16px</span>
+                    <button onclick="changeFontSize(1)">A+</button>
+                </div>
+            </div>
+            <div class="setting-item">
+                <label>Шрифт</label>
+                <select id="fontSelect" onchange="changeFontFamily(this.value)">
+                    <option value="'Merriweather', serif">Merriweather</option>
+                    <option value="'Georgia', serif">Georgia</option>
+                    <option value="'Times New Roman', serif">Times New Roman</option>
+                    <option value="'Roboto', sans-serif">Roboto</option>
+                </select>
+            </div>
+            <div class="setting-item">
+                <label>Тема</label>
+                <div class="theme-selector">
+                    <button class="theme-option active" data-theme="light" onclick="changeTheme('light')">
+                        <i class="fas fa-sun"></i> Светлая
+                    </button>
+                    <button class="theme-option" data-theme="dark" onclick="changeTheme('dark')">
+                        <i class="fas fa-moon"></i> Темная
+                    </button>
+                    <button class="theme-option" data-theme="sepia" onclick="changeTheme('sepia')">
+                        <i class="fas fa-book"></i> Сепия
+                    </button>
+                </div>
+            </div>
+            <div class="setting-item">
+                <label>Межстрочный интервал</label>
+                <input type="range" id="lineHeight" min="1.2" max="2.5" step="0.1" value="1.6" 
+                       oninput="changeLineHeight(this.value)">
+            </div>
+        </div>
+    </div>
+
+    <!-- Экран заметок -->
+    <div id="notesScreen" class="screen">
+        <div class="notes-header">
+            <button class="back-btn" onclick="showMainScreen()">
+                <i class="fas fa-arrow-left"></i>
+            </button>
+            <h2>Мои заметки</h2>
+            <button class="btn btn-primary" onclick="showAddNoteModal()">
+                <i class="fas fa-plus"></i> Новая заметка
+            </button>
+        </div>
+
+        <div class="notes-container" id="notesList">
+            <!-- Список заметок будет загружен динамически -->
+        </div>
+    </div>
+
+    <!-- Модальное окно заметки -->
+    <div class="modal" id="noteModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Новая заметка</h3>
+                <button class="close-btn" onclick="closeNoteModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Страница:</label>
+                    <input type="number" id="notePage" min="1" max="350" value="1">
+                </div>
+                <div class="form-group">
+                    <label>Заметка:</label>
+                    <textarea id="noteContent" rows="6" placeholder="Введите текст заметки..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Цвет метки:</label>
+                    <div class="color-picker">
+                        <button class="color-option" style="background: #ffeb3b;" onclick="selectNoteColor('#ffeb3b')"></button>
+                        <button class="color-option" style="background: #4caf50;" onclick="selectNoteColor('#4caf50')"></button>
+                        <button class="color-option" style="background: #2196f3;" onclick="selectNoteColor('#2196f3')"></button>
+                        <button class="color-option" style="background: #ff9800;" onclick="selectNoteColor('#ff9800')"></button>
+                        <button class="color-option" style="background: #e91e63;" onclick="selectNoteColor('#e91e63')"></button>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeNoteModal()">Отмена</button>
+                <button class="btn btn-primary" onclick="saveNote()">Сохранить</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Уведомления -->
+    <div class="toast" id="toast"></div>
+
+    <!-- JavaScript файлы -->
+    <script src="book-data.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
